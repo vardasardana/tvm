@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Time Value of Money</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .container {
+            max-width: 900px;
+        }
+        /* Styles for active tab buttons */
+        .tab-button.active {
+            background-color: #4f46e5;
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        /* Styles for active sub-toggle buttons */
+        .toggle-button.active {
+            background-color: #6366f1;
+            color: white;
+        }
+        /* Hide input sections by default */
+        .input-section {
+            display: none;
+        }
+        .input-section.active {
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 p-8">
+    <div class="container mx-auto bg-white shadow-xl rounded-2xl p-8 lg:p-12">
+        <h1 class="text-3xl lg:text-4xl font-extrabold text-gray-800 mb-6 text-center">Time Value of Money</h1>
+        <p class="text-center text-gray-600 mb-8">Select a calculation mode and adjust the inputs to see the results in real-time.</p>
+
+        <!-- Main Navigation Tabs -->
+        <div class="flex justify-center gap-4 mb-8">
+            <button class="tab-button active font-bold py-3 px-6 rounded-full transition duration-300" data-mode="lump-sum">Lump Sum</button>
+            <button class="tab-button bg-gray-200 text-gray-700 font-bold py-3 px-6 rounded-full transition duration-300" data-mode="annuity">Annuity</button>
+            <button class="tab-button bg-gray-200 text-gray-700 font-bold py-3 px-6 rounded-full transition duration-300" data-mode="perpetuity">Perpetuity</button>
+        </div>
+
+        <!-- Main Grid: Inputs and Results -->
+        <div class="grid lg:grid-cols-2 gap-8">
+            <!-- Inputs Column -->
+            <div class="bg-gray-50 p-6 rounded-xl shadow-md">
+                <h2 class="text-2xl font-semibold text-gray-700 mb-6">Inputs</h2>
+
+                <!-- Section 1: Lump Sum Inputs -->
+                <div id="lump-sum-inputs" class="input-section active space-y-6">
+                    <div class="flex w-full bg-gray-200 rounded-lg p-1">
+                        <button id="lump-sum-toggle-fv" class="toggle-button active w-1/2 rounded-md py-2 font-semibold">Calculate FV</button>
+                        <button id="lump-sum-toggle-pv" class="toggle-button w-1/2 rounded-md py-2 font-semibold">Calculate PV</button>
+                    </div>
+                    <div>
+                        <label for="lump-sum-amount" id="lump-sum-amount-label" class="block text-gray-600 font-medium mb-1">Present Value (PV) (₹):</label>
+                        <input type="number" id="lump-sum-amount" value="1000" class="w-full p-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 transition duration-300">
+                    </div>
+                    <div>
+                        <label for="lump-sum-rate-slider" class="block text-gray-600 font-medium mb-1">Annual Rate (%): <span id="lump-sum-rate-value" class="font-bold text-indigo-600">5</span></label>
+                        <input type="range" id="lump-sum-rate-slider" min="0" max="20" value="5" step="0.1" class="w-full h-2 bg-gray-300 rounded-lg appearance-none cursor-pointer">
+                    </div>
+                    <div>
+                        <label for="lump-sum-periods" class="block text-gray-600 font-medium mb-1">Number of Periods (Years):</label>
+                        <input type="number" id="lump-sum-periods" value="10" class="w-full p-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 transition duration-300">
+                    </div>
+                    <div>
+                        <label for="lump-sum-compounding" class="block text-gray-600 font-medium mb-1">Compounding Frequency:</label>
+                        <select id="lump-sum-compounding" class="w-full p-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 transition duration-300">
+                            <option value="1">Annually</option>
+                            <option value="2">Semi-Annually</option>
+                            <option value="4">Quarterly</option>
+                            <option value="12">Monthly</option>
+                            <option value="365">Daily</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Section 2: Annuity Inputs -->
+                <div id="annuity-inputs" class="input-section space-y-6">
+                    <div class="flex w-full bg-gray-200 rounded-lg p-1">
+                        <button id="annuity-toggle-pv" class="toggle-button active w-1/2 rounded-md py-2 font-semibold">Calculate PV</button>
+                        <button id="annuity-toggle-fv" class="toggle-button w-1/2 rounded-md py-2 font-semibold">Calculate FV</button>
+                    </div>
+                    <div class="flex w-full bg-gray-200 rounded-lg p-1">
+                        <button id="annuity-type-ordinary" class="toggle-button active w-1/2 rounded-md py-2 font-semibold">Ordinary Annuity</button>
+                        <button id="annuity-type-due" class="toggle-button w-1/2 rounded-md py-2 font-semibold">Annuity Due</button>
+                    </div>
+                    <div>
+                        <label for="annuity-payment" class="block text-gray-600 font-medium mb-1">Payment (PMT) (₹):</label>
+                        <input type="number" id="annuity-payment" value="100" class="w-full p-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 transition duration-300">
+                    </div>
+                    <div>
+                        <label for="annuity-rate-slider" class="block text-gray-600 font-medium mb-1">Annual Rate (%): <span id="annuity-rate-value" class="font-bold text-indigo-600">5</span></label>
+                        <input type="range" id="annuity-rate-slider" min="0" max="20" value="5" step="0.1" class="w-full h-2 bg-gray-300 rounded-lg appearance-none cursor-pointer">
+                    </div>
+                    <div>
+                        <label for="annuity-periods" class="block text-gray-600 font-medium mb-1">Number of Periods (Years):</label>
+                        <input type="number" id="annuity-periods" value="10" class="w-full p-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 transition duration-300">
+                    </div>
+                    <div>
+                        <label for="annuity-compounding" class="block text-gray-600 font-medium mb-1">Compounding Frequency:</label>
+                        <select id="annuity-compounding" class="w-full p-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 transition duration-300">
+                            <option value="1">Annually</option>
+                            <option value="2">Semi-Annually</option>
+                            <option value="4">Quarterly</option>
+                            <option value="12">Monthly</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Section 3: Perpetuity Inputs -->
+                <div id="perpetuity-inputs" class="input-section space-y-6">
+                    <p class="text-gray-600">Calculates the Present Value of a perpetuity.</p>
+                    <div>
+                        <label for="perpetuity-payment" class="block text-gray-600 font-medium mb-1">Payment (PMT) (₹):</label>
+                        <input type="number" id="perpetuity-payment" value="100" class="w-full p-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 transition duration-300">
+                    </div>
+                    <div>
+                        <label for="perpetuity-rate-slider" class="block text-gray-600 font-medium mb-1">Discount Rate (r, %): <span id="perpetuity-rate-value" class="font-bold text-indigo-600">5</span></label>
+                        <input type="range" id="perpetuity-rate-slider" min="0.1" max="20" value="5" step="0.1" class="w-full h-2 bg-gray-300 rounded-lg appearance-none cursor-pointer">
+                    </div>
+                    <div>
+                        <label for="perpetuity-growth-slider" class="block text-gray-600 font-medium mb-1">Growth Rate (g, %): <span id="perpetuity-growth-value" class="font-bold text-indigo-600">0</span></label>
+                        <input type="range" id="perpetuity-growth-slider" min="0" max="20" value="0" step="0.1" class="w-full h-2 bg-gray-300 rounded-lg appearance-none cursor-pointer">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Column -->
+            <div class="bg-gray-50 p-6 rounded-xl shadow-md flex flex-col justify-center items-center">
+                <h2 class="text-2xl font-semibold text-gray-700 mb-4">Results</h2>
+                <div class="bg-indigo-50 p-8 rounded-lg text-center w-full">
+                    <p id="result-label" class="text-gray-600 text-lg">Calculated Future Value</p>
+                    <p id="result-value" class="text-4xl font-extrabold text-indigo-800">Calculating...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Race Against Time Scenario -->
+        <div class="mt-12 bg-gray-50 p-6 rounded-xl shadow-md">
+            <h2 class="text-2xl font-semibold text-gray-700 mb-4">Scenario: Loan Repayment</h2>
+            <p class="text-gray-600 mb-4">
+                Imagine you need to pay off a <strong>₹10,000</strong> loan in 5 years. How does the interest rate affect your **annual** payment?
+            </p>
+            <div class="grid md:grid-cols-3 gap-6">
+                <div>
+                    <label for="loan-amount" class="block text-gray-600 font-medium mb-1">Loan Amount (₹):</label>
+                    <input type="number" id="loan-amount" value="10000" class="w-full p-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 transition duration-300">
+                </div>
+                <div>
+                    <label for="loan-rate-slider" class="block text-gray-600 font-medium mb-1">Loan Interest Rate (%): <span id="loan-rate-value" class="font-bold text-indigo-600">5</span></label>
+                    <input type="range" id="loan-rate-slider" min="1" max="15" value="5" step="0.1" class="w-full h-2 bg-gray-300 rounded-lg appearance-none cursor-pointer">
+                </div>
+                <div>
+                    <label for="loan-periods" class="block text-gray-600 font-medium mb-1">Loan Periods (Years):</label>
+                    <input type="number" id="loan-periods" value="5" class="w-full p-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 transition duration-300">
+                </div>
+            </div>
+            <div class="bg-green-100 p-4 rounded-lg text-center mt-6">
+                <p class="text-gray-600 text-sm">Required Annual Payment (PMT)</p>
+                <p id="loan-payment-result" class="text-2xl font-bold text-green-800">Calculating...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- STATE MANAGEMENT ---
+        let currentMode = 'lump-sum'; // 'lump-sum', 'annuity', 'perpetuity'
+        let lumpSumMode = 'fv'; // 'fv' or 'pv'
+        let annuityMode = 'pv'; // 'pv' or 'fv'
+        let annuityType = 'ordinary'; // 'ordinary' or 'due'
+
+        // --- DOM ELEMENT SELECTION ---
+        const tabButtons = document.querySelectorAll('.tab-button');
+        const inputSections = document.querySelectorAll('.input-section');
+        const resultLabel = document.getElementById('result-label');
+        const resultValue = document.getElementById('result-value');
+
+        // Lump Sum Elements
+        const lumpSumToggleFV = document.getElementById('lump-sum-toggle-fv');
+        const lumpSumTogglePV = document.getElementById('lump-sum-toggle-pv');
+        const lumpSumAmount = document.getElementById('lump-sum-amount');
+        const lumpSumAmountLabel = document.getElementById('lump-sum-amount-label');
+        const lumpSumRateSlider = document.getElementById('lump-sum-rate-slider');
+        const lumpSumRateValue = document.getElementById('lump-sum-rate-value');
+        const lumpSumPeriods = document.getElementById('lump-sum-periods');
+        const lumpSumCompounding = document.getElementById('lump-sum-compounding');
+
+        // Annuity Elements
+        const annuityTogglePV = document.getElementById('annuity-toggle-pv');
+        const annuityToggleFV = document.getElementById('annuity-toggle-fv');
+        const annuityTypeOrdinary = document.getElementById('annuity-type-ordinary');
+        const annuityTypeDue = document.getElementById('annuity-type-due');
+        const annuityPayment = document.getElementById('annuity-payment');
+        const annuityRateSlider = document.getElementById('annuity-rate-slider');
+        const annuityRateValue = document.getElementById('annuity-rate-value');
+        const annuityPeriods = document.getElementById('annuity-periods');
+        const annuityCompounding = document.getElementById('annuity-compounding');
+
+        // Perpetuity Elements
+        const perpetuityPayment = document.getElementById('perpetuity-payment');
+        const perpetuityRateSlider = document.getElementById('perpetuity-rate-slider');
+        const perpetuityRateValue = document.getElementById('perpetuity-rate-value');
+        const perpetuityGrowthSlider = document.getElementById('perpetuity-growth-slider');
+        const perpetuityGrowthValue = document.getElementById('perpetuity-growth-value');
+
+        // Loan Scenario Elements
+        const loanAmount = document.getElementById('loan-amount');
+        const loanRateSlider = document.getElementById('loan-rate-slider');
+        const loanRateValue = document.getElementById('loan-rate-value');
+        const loanPeriods = document.getElementById('loan-periods');
+        const loanPaymentResult = document.getElementById('loan-payment-result');
+
+        // --- HELPER FUNCTIONS ---
+        function formatCurrency(value) {
+            // Using 'en-IN' locale for standard Indian number formatting (e.g., Lakhs/Crores grouping)
+            if (isNaN(value) || !isFinite(value)) {
+                return "---";
+            }
+            return `₹${value.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        }
+
+        function updateResult(label, value, error = null) {
+            if (error) {
+                resultLabel.textContent = "Error";
+                resultValue.textContent = error;
+                resultValue.classList.add('text-red-600');
+                resultValue.classList.remove('text-indigo-800');
+            } else {
+                resultLabel.textContent = label;
+                resultValue.textContent = formatCurrency(value);
+                resultValue.classList.remove('text-red-600');
+                resultValue.classList.add('text-indigo-800');
+            }
+        }
+
+        // --- CALCULATION FUNCTIONS ---
+
+        // 1. Lump Sum Calculation
+        function calculateLumpSum() {
+            const amount = parseFloat(lumpSumAmount.value);
+            const annualRate = parseFloat(lumpSumRateSlider.value) / 100;
+            const years = parseFloat(lumpSumPeriods.value);
+            const compoundingPerYear = parseFloat(lumpSumCompounding.value);
+
+            if (isNaN(amount) || isNaN(annualRate) || isNaN(years) || isNaN(compoundingPerYear)) {
+                updateResult("Error", 0, "Invalid Input");
+                return;
+            }
+
+            const i = annualRate / compoundingPerYear; // Periodic rate
+            const n = years * compoundingPerYear; // Total number of periods
+
+            if (lumpSumMode === 'fv') {
+                const fv = amount * Math.pow(1 + i, n);
+                updateResult("Calculated Future Value", fv);
+            } else {
+                const pv = amount / Math.pow(1 + i, n);
+                updateResult("Calculated Present Value", pv);
+            }
+        }
+
+        // 2. Annuity Calculation
+        function calculateAnnuity() {
+            const pmt = parseFloat(annuityPayment.value);
+            const annualRate = parseFloat(annuityRateSlider.value) / 100;
+            const years = parseFloat(annuityPeriods.value);
+            const compoundingPerYear = parseFloat(annuityCompounding.value);
+
+            if (isNaN(pmt) || isNaN(annualRate) || isNaN(years) || isNaN(compoundingPerYear)) {
+                updateResult("Error", 0, "Invalid Input");
+                return;
+            }
+
+            const i = annualRate / compoundingPerYear;
+            const n = years * compoundingPerYear;
+            let result = 0;
+
+            if (i === 0) { // Handle zero interest rate case
+                if (annuityMode === 'pv') {
+                    result = pmt * n;
+                    updateResult("Calculated Present Value", result);
+                } else {
+                    result = pmt * n;
+                    updateResult("Calculated Future Value", result);
+                }
+                return;
+            }
+
+            if (annuityMode === 'pv') {
+                // PV (Ordinary) = PMT * [ (1 - (1 + i)^-n) / i ]
+                const pvOrdinary = pmt * ((1 - Math.pow(1 + i, -n)) / i);
+                if (annuityType === 'ordinary') {
+                    result = pvOrdinary;
+                } else {
+                    // PV (Due) = PV (Ordinary) * (1 + i)
+                    result = pvOrdinary * (1 + i);
+                }
+                updateResult("Calculated Present Value", result);
+            } else {
+                // FV (Ordinary) = PMT * [ ((1 + i)^n - 1) / i ]
+                const fvOrdinary = pmt * ((Math.pow(1 + i, n) - 1) / i);
+                if (annuityType === 'ordinary') {
+                    result = fvOrdinary;
+                } else {
+                    // FV (Due) = FV (Ordinary) * (1 + i)
+                    result = fvOrdinary * (1 + i);
+                }
+                updateResult("Calculated Future Value", result);
+            }
+        }
+
+        // 3. Perpetuity Calculation
+        function calculatePerpetuity() {
+            const pmt = parseFloat(perpetuityPayment.value);
+            const rate = parseFloat(perpetuityRateSlider.value) / 100;
+            const growth = parseFloat(perpetuityGrowthSlider.value) / 100;
+
+            if (isNaN(pmt) || isNaN(rate) || isNaN(growth)) {
+                updateResult("Error", 0, "Invalid Input");
+                return;
+            }
+
+            if (rate <= growth) {
+                updateResult("Error", 0, "Rate (r) must be greater than growth (g)");
+                return;
+            }
+
+            // PV (Perpetuity) = PMT / (r - g)
+            const pv = pmt / (rate - growth);
+            updateResult("Calculated Present Value", pv);
+        }
+
+        // 4. Loan Scenario Calculation
+        function calculateLoanPayment() {
+            const principal = parseFloat(loanAmount.value);
+            const annualRate = parseFloat(loanRateSlider.value) / 100;
+            const years = parseFloat(loanPeriods.value);
+
+            if (isNaN(principal) || isNaN(annualRate) || isNaN(years)) {
+                loanPaymentResult.textContent = "Invalid Input";
+                return;
+            }
+            
+            if (annualRate === 0) {
+                loanPaymentResult.textContent = formatCurrency(principal / years);
+                return;
+            }
+
+            // PMT = P * [r(1+r)^n] / [(1+r)^n - 1]
+            const pmt = principal * (annualRate * Math.pow(1 + annualRate, years)) / (Math.pow(1 + annualRate, years) - 1);
+            loanPaymentResult.textContent = formatCurrency(pmt);
+        }
+
+        // --- MAIN CALCULATION ROUTER ---
+        function calculate() {
+            switch (currentMode) {
+                case 'lump-sum':
+                    calculateLumpSum();
+                    break;
+                case 'annuity':
+                    calculateAnnuity();
+                    break;
+                case 'perpetuity':
+                    calculatePerpetuity();
+                    break;
+            }
+        }
+
+        // --- EVENT LISTENERS ---
+
+        // Main Tab Navigation
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                // Update active button
+                tabButtons.forEach(btn => btn.classList.remove('active', 'bg-indigo-600', 'text-white'));
+                button.classList.add('active', 'bg-indigo-600', 'text-white');
+                
+                // Update current mode
+                currentMode = button.dataset.mode;
+                
+                // Show/Hide input sections
+                inputSections.forEach(section => {
+                    if (section.id === `${currentMode}-inputs`) {
+                        section.classList.add('active');
+                    } else {
+                        section.classList.remove('active');
+                    }
+                });
+
+                calculate(); // Recalculate on tab switch
+            });
+        });
+
+        // Lump Sum Listeners
+        lumpSumToggleFV.addEventListener('click', () => {
+            lumpSumMode = 'fv';
+            lumpSumToggleFV.classList.add('active');
+            lumpSumTogglePV.classList.remove('active');
+            lumpSumAmountLabel.textContent = "Present Value (PV) (₹):";
+            calculate();
+        });
+        lumpSumTogglePV.addEventListener('click', () => {
+            lumpSumMode = 'pv';
+            lumpSumTogglePV.classList.add('active');
+            lumpSumToggleFV.classList.remove('active');
+            lumpSumAmountLabel.textContent = "Future Value (FV) (₹):";
+            calculate();
+        });
+        lumpSumRateSlider.addEventListener('input', () => {
+            lumpSumRateValue.textContent = lumpSumRateSlider.value;
+            calculate();
+        });
+        [lumpSumAmount, lumpSumPeriods, lumpSumCompounding].forEach(el => el.addEventListener('input', calculate));
+
+        // Annuity Listeners
+        annuityTogglePV.addEventListener('click', () => {
+            annuityMode = 'pv';
+            annuityTogglePV.classList.add('active');
+            annuityToggleFV.classList.remove('active');
+            calculate();
+        });
+        annuityToggleFV.addEventListener('click', () => {
+            annuityMode = 'fv';
+            annuityToggleFV.classList.add('active');
+            annuityTogglePV.classList.remove('active');
+            calculate();
+        });
+        annuityTypeOrdinary.addEventListener('click', () => {
+            annuityType = 'ordinary';
+            annuityTypeOrdinary.classList.add('active');
+            annuityTypeDue.classList.remove('active');
+            calculate();
+        });
+        annuityTypeDue.addEventListener('click', () => {
+            annuityType = 'due';
+            annuityTypeDue.classList.add('active');
+            annuityTypeOrdinary.classList.remove('active');
+            calculate();
+        });
+        annuityRateSlider.addEventListener('input', () => {
+            annuityRateValue.textContent = annuityRateSlider.value;
+            calculate();
+        });
+        [annuityPayment, annuityPeriods, annuityCompounding].forEach(el => el.addEventListener('input', calculate));
+
+        // Perpetuity Listeners
+        perpetuityRateSlider.addEventListener('input', () => {
+            perpetuityRateValue.textContent = perpetuityRateSlider.value;
+            calculate();
+        });
+        perpetuityGrowthSlider.addEventListener('input', () => {
+            perpetuityGrowthValue.textContent = perpetuityGrowthSlider.value;
+            calculate();
+        });
+        perpetuityPayment.addEventListener('input', calculate);
+
+        // Loan Scenario Listeners
+        loanRateSlider.addEventListener('input', () => {
+            loanRateValue.textContent = loanRateSlider.value;
+            calculateLoanPayment();
+        });
+        [loanAmount, loanPeriods].forEach(el => el.addEventListener('input', calculateLoanPayment));
+
+        // --- INITIALIZATION ---
+        calculate(); // Run on page load
+        calculateLoanPayment(); // Run on page load
+    </script>
+</body>
+</html>
